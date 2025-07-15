@@ -3,8 +3,8 @@ return {
         "tpope/vim-fugitive",
         lazy = false,
         keys = {
-            { "<leader>gs",  ":Git<CR>" }, -- like git status
-            { "<leader>gdd", ":Gvdiffsplit<CR>" }, -- git diff current file
+            { "<leader>gs",  ":Git<CR>" },          -- like git status
+            { "<leader>gdd", ":Gvdiffsplit<CR>" },  -- git diff current file
             { "<leader>gdl", ":Git difftool<CR>" }, -- git diff output into quickfix list
             { "<leader>gm",  ":Gvdiffsplit!<CR>" }, -- git diff and merge current file
             { "<leader>ga",  ":diffget //2<CR>" },
@@ -73,6 +73,7 @@ return {
             require("config.telescope")
         end,
     },
+    { 'nvim-telescope/telescope-ui-select.nvim' },
     { "nvim-telescope/telescope-fzy-native.nvim", lazy = false },
 
     {
@@ -194,7 +195,7 @@ return {
             require("mappings").treesitter()
         end,
     },
-    { "nvim-treesitter/nvim-treesitter-context",  lazy = false },
+    { "nvim-treesitter/nvim-treesitter-context", lazy = false },
     {
         "nvim-treesitter/nvim-treesitter-textobjects",
         lazy = false,
@@ -319,6 +320,29 @@ return {
             require("mappings").copilot()
         end,
     },
+    {
+        "CopilotC-Nvim/CopilotChat.nvim",
+        dependencies = {
+            { "github/copilot.vim" },                       -- or zbirenbaum/copilot.lua
+            { "nvim-lua/plenary.nvim", branch = "master" }, -- for curl, log and async functions
+        },
+        build = "make tiktoken",                            -- Only on MacOS or Linux
+        opts = {
+            -- See Configuration section for options
+        },
+        keys = {
+            { "<leader>av", "<cmd>CopilotChatToggle<cr>",  desc = "CopilotChat - Toggle" },
+            { "<leader>ae", "<cmd>CopilotChatExplain<cr>", desc = "CopilotChat - Explain code" },
+            { "<leader>ae", "<cmd>CopilotChatExplain<cr>", mode="x", desc = "CopilotChat - Explain code" },
+            { "<leader>at", "<cmd>CopilotChatTests<cr>",   desc = "CopilotChat - Generate tests" },
+            { "<leader>ar", "<cmd>CopilotChatReview<cr>",  desc = "CopilotChat - Review code" },
+            { "<leader>ar", "<cmd>CopilotChatReview<cr>",  mode="x", desc = "CopilotChat - Review code" },
+            { "<leader>al", "<cmd>CopilotChatReset<cr>",   desc = "CopilotChat - Clear buffer and chat history" },
+            -- { "<leader>aR", "<cmd>CopilotChatRefactor<cr>",      desc = "CopilotChat - Refactor code" },
+            -- { "<leader>an", "<cmd>CopilotChatBetterNamings<cr>", desc = "CopilotChat - Better Naming" },
+        }
+        -- See Commands section for default commands if you want to lazy load on them
+    },
     { "hashivim/vim-terraform" },
     {
         "ray-x/go.nvim",
@@ -355,14 +379,15 @@ return {
             { "nvim-lua/plenary.nvim" },
             { "nvim-telescope/telescope.nvim" },
         },
+        ft = { "yml", "yaml" },
         config = function()
             require("telescope").load_extension("yaml_schema")
         end,
     },
     {
         "mrcjkb/rustaceanvim",
-        version = "^5", -- Recommended
-        lazy = false, -- This plugin is already lazy
+        version = "^6", -- Recommended
+        lazy = false,   -- This plugin is already lazy
     },
     { "mfussenegger/nvim-jdtls" },
 
@@ -378,4 +403,5 @@ return {
         ---@type render.md.UserConfig
         opts = {},
     },
+    { "b0o/schemastore.nvim" },
 }

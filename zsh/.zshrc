@@ -6,7 +6,7 @@
 # If you come from bash you might have to change your $PATH.
 # export PATH=$HOME/sdk/go1.18.3/bin:$HOME/bin:/usr/local/bin:$PATH:$HOME/go/bin
 # export PATH=$HOME/sdk/go1.17.6/bin:$HOME/bin:/usr/local/bin:$PATH:$HOME/go/bin
-export PATH=$HOME/bin:/usr/local/bin:$PATH:$HOME/go/bin
+export PATH=$HOME/bin:/usr/local/bin:$PATH:$HOME/go/bin:/opt/mqm/bin
 
 # Path to your oh-my-zsh installation.
 export ZSH="$HOME/.oh-my-zsh"

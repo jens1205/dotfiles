@@ -540,6 +540,10 @@ function mappings.copilot()
 	-- map("i", "<F2>", "<C-o>:echo 'hallo s'<CR>")
 end
 
+function mappings.copilot_chat()
+	-- map("n", "<leader>ct", ":CopilotChatToggle<CR>")
+end
+
 function mappings.GoToFunctionStart()
 	local ts_utils = require("nvim-treesitter.ts_utils")
 	local node = ts_utils.get_node_at_cursor()

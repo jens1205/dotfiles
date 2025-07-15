@@ -41,9 +41,8 @@ vim.o.backup = false
 vim.o.writebackup = false
 
 -- Set completeopt to have a better completion experience
--- vim.o.completeopt="menuone,noinsert"
-vim.o.completeopt = "menu,menuone,noselect"
--- vim.o.completeopt = "menu,noselect"
+-- vim.o.completeopt = "menu,menuone,noselect"
+vim.o.completeopt = "menu,menuone,noselect,popup" -- https://github.com/CopilotC-Nvim/CopilotChat.nvim
 
 vim.o.guifont = "FiraCode Nerd Font:h17"
 

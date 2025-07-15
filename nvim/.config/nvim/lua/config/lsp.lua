@@ -42,7 +42,10 @@ capabilities.textDocument.completion.completionItem.resolveSupport = {
 ----------------------
 
 -- python
-require'lspconfig'.pylsp.setup{}
+require'lspconfig'.pylsp.setup{
+	capabilities = capabilities,
+	on_attach = on_attach,
+}
 
 -- html
 require("lspconfig").html.setup({
@@ -56,15 +59,21 @@ require("lspconfig").ts_ls.setup({
 	on_attach = on_attach,
 })
 
--- require("lspconfig").jsonls.setup({
--- 	on_attach = on_attach,
--- 	capabilities = capabilities,
--- })
+require("lspconfig").jsonls.setup({
+	on_attach = on_attach,
+	capabilities = capabilities,
+})
 
 -- terraform
 require("lspconfig").terraformls.setup({
 	on_attach = on_attach,
 	capabilities = capabilities,
+    settings = {
+      json = {
+      schemas = require('schemastore').json.schemas(),
+      validate = { enable = true },
+      },
+    },
 })
 
 -- rust
@@ -94,6 +103,13 @@ require("lspconfig").terraformls.setup({
 -- 		},
 -- 	},
 -- })
+vim.g.rustaceanvim = {
+  -- LSP configuration
+  server = {
+    on_attach = on_attach
+  },
+  -- DAP configuration
+}
 
 -- gopls
 local format_sync_grp = vim.api.nvim_create_augroup("GoFormat", {})

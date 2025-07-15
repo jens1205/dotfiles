@@ -2,21 +2,20 @@
 [[language]]
 name = "go"
 auto-format = true
-language-servers = ["gopls"]
-# language-servers = [ "gopls", "golangci-lint-lsp" ]
+# language-servers = ["gopls", "golangci-lint-lsp"]
+language-servers = ["gopls", "golangci-lint-lsp", "gpt"]
 formatter = { command = "goimports", args = [
   "-local",
   "gitlab.devops.telekom.de",
 ] }
-# formatter = { command = "goimports", args = ["-local", "mydomain.com"] }
 
 [language-server.gopls]
 command = "gopls"
 
 [language-server.gopls.config]
-buildFlags = [ "-tags=systemtest,integrationtest" ]
+buildFlags = ["-tags=systemtest,integrationtest"]
 usePlaceholders = true
- 
+
 [language-server.gopls.config.analyses]
 unusedparams = true
 unreachable = true
@@ -41,14 +40,35 @@ command = [
   "run",
   "--out-format",
   "json",
+  "--config",
+  "/Users/a1167272/go/golangci.yml",
   "--issues-exit-code=1",
 ]
+
+[[language]]
+name = "json"
+indent = { tab-width = 4, unit = "    " }
 
 # TOML
 [[language]]
 name = "toml"
+auto-format = true
 language-servers = ["taplo"]
 formatter = { command = "taplo", args = ["fmt", "-"] }
 
 [language-server.taplo]
 command = "taplo"
+
+[language-server.gpt]
+# command = "helix-gpt"
+command = "bun"
+args = [
+  "run",
+  "/Users/A1167272/bin/helix-gpt",
+  "--handler",
+  "copilot",
+  "--copilotApiKey",
+  "redacted",
+  "--logFile",
+  "/tmp/helix-gpt.log",
+]

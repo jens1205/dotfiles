@@ -18,18 +18,19 @@ cursor-line = "error"
 # Minimum severity to show a diagnostic on other lines:
 # other-lines = "error"
 
-
 [keys.normal]
 C = ["ensure_selections_forward", "extend_to_line_end", "change_selection"]
 D = ["ensure_selections_forward", "extend_to_line_end", "delete_selection"]
 Y = ["ensure_selections_forward", "extend_to_line_end", "yank"]
-# D = "kill_to_line_end"
+V = ["select_mode", "extend_to_line_bounds"]
+"§" = ["goto_last_accessed_file"]
+"`" = ["goto_last_accessed_file"]
 
 # default hx has this mapping bound to "C", which we redefined to change until end of line
 C-c = "copy_selection_on_next_line"
 
-
 [keys.normal.space.v]
 l = ":sh kitty @ launch --no-response --cwd=current --type=overlay --copy-env lazygit"
 d = ":sh kitty @ launch --no-response --cwd=current --type=overlay --copy-env git -c delta.paging=always diff"
+D = ":sh kitty @ launch --no-response --cwd=current --type=overlay --copy-env git -c delta.paging=always diff main"
 t = [":sh go mod tidy", ":reload-all", ":lsp-restart"]
