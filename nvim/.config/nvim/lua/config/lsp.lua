@@ -222,8 +222,8 @@ nvim_lsp.yamlls.setup(cfg)
 local golangci_lint_command = {
 	"golangci-lint",
 	"run",
-	"--out-format",
-	"json",
+	"--output.json.path=stdout",
+    "--show-stats=false",
 	"--config",
 	"/Users/a1167272/go/golangci.yml",
 }
