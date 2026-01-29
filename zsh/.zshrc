@@ -12,6 +12,7 @@ export PATH=$HOME/bin:/usr/local/bin:$PATH:$HOME/go/bin:/opt/mqm/bin
 export ZSH="$HOME/.oh-my-zsh"
 export GIT_PAGER=delta
 export GIT_EDITOR=nvim
+export EDITOR=nvim
 
 # use nvim to open man pages
 export MANPAGER='nvim +Man!'
@@ -173,6 +174,8 @@ export VI_MODE_SET_CURSOR=true
 # Add wisely, as too many plugins slow down shell startup.
 plugins=(
   git
+  docker
+  fzf
   kubectl
   vi-mode
   web-search
@@ -258,3 +261,15 @@ export WASMER_DIR="/Users/a1167272/.wasmer"
 [ -s "$WASMER_DIR/wasmer.sh" ] && source "$WASMER_DIR/wasmer.sh"
 
 export PATH="/usr/local/opt/go@1.22/bin:$PATH"
+
+# claude
+# https://mdx.pages.devops.telekom.de/docs/tools/ai/claude-code/
+export CLAUDE_CODE_USE_BEDROCK=1
+export AWS_REGION='eu-central-1'
+export ANTHROPIC_MODEL='eu.anthropic.claude-sonnet-4-5-20250929-v1:0'
+
+export GITLAB_HOST=gitlab.devops.telekom.de
+
+# has been added via security add-generic-password -a "$USER" -s "jfrog-api-token" -w "YOUR_TOKEN"
+export JFROG_API_TOKEN="$(security find-generic-password -a "$USER" -s jfrog-api-token -w 2>/dev/null)"
+
