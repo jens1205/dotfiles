@@ -507,15 +507,22 @@ return {
         keys = {
             { "<leader>av", "<cmd>CopilotChatToggle<cr>",  desc = "CopilotChat - Toggle" },
             { "<leader>ae", "<cmd>CopilotChatExplain<cr>", desc = "CopilotChat - Explain code" },
-            { "<leader>ae", "<cmd>CopilotChatExplain<cr>", mode="x", desc = "CopilotChat - Explain code" },
+            { "<leader>ae", "<cmd>CopilotChatExplain<cr>", mode = "x", desc = "CopilotChat - Explain code" },
             { "<leader>at", "<cmd>CopilotChatTests<cr>",   desc = "CopilotChat - Generate tests" },
             { "<leader>ar", "<cmd>CopilotChatReview<cr>",  desc = "CopilotChat - Review code" },
-            { "<leader>ar", "<cmd>CopilotChatReview<cr>",  mode="x", desc = "CopilotChat - Review code" },
+            { "<leader>ar", "<cmd>CopilotChatReview<cr>",  mode = "x", desc = "CopilotChat - Review code" },
             { "<leader>al", "<cmd>CopilotChatReset<cr>",   desc = "CopilotChat - Clear buffer and chat history" },
             -- { "<leader>aR", "<cmd>CopilotChatRefactor<cr>",      desc = "CopilotChat - Refactor code" },
             -- { "<leader>an", "<cmd>CopilotChatBetterNamings<cr>", desc = "CopilotChat - Better Naming" },
         }
         -- See Commands section for default commands if you want to lazy load on them
+    },
+    {
+        "olimorris/codecompanion.nvim",
+        opts = {},
+        dependencies = {
+            "nvim-lua/plenary.nvim",
+        },
     },
     { "hashivim/vim-terraform" },
     {
@@ -558,6 +565,7 @@ return {
     { "folke/tokyonight.nvim" },
     {
         'MeanderingProgrammer/render-markdown.nvim',
+        ft = { "markdown", "codecompanion" },
         -- dependencies = { 'nvim-treesitter/nvim-treesitter', 'echasnovski/mini.nvim' }, -- if you use the mini.nvim suite
         -- dependencies = { 'nvim-treesitter/nvim-treesitter', 'echasnovski/mini.icons' }, -- if you use standalone mini plugins
         dependencies = { 'nvim-treesitter/nvim-treesitter', 'nvim-tree/nvim-web-devicons' }, -- if you prefer nvim-web-devicons
