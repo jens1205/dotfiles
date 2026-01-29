@@ -547,18 +547,6 @@ return {
         end,
     },
     {
-        "someone-stole-my-name/yaml-companion.nvim",
-        dependencies = {
-            { "neovim/nvim-lspconfig" },
-            { "nvim-lua/plenary.nvim" },
-            { "nvim-telescope/telescope.nvim" },
-        },
-        ft = { "yml", "yaml" },
-        config = function()
-            require("telescope").load_extension("yaml_schema")
-        end,
-    },
-    {
         "mrcjkb/rustaceanvim",
         version = "^6", -- Recommended
         lazy = false,   -- This plugin is already lazy
