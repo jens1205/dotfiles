@@ -41,30 +41,14 @@ capabilities.textDocument.completion.completionItem.resolveSupport = {
 ----------------------
 
 -- python
--- require'lspconfig'.pylsp.setup{
--- 	capabilities = capabilities,
--- 	on_attach = on_attach,
--- }
 vim.lsp.enable('pylsp')
 
 -- html
--- require("lspconfig").html.setup({
--- 	capabilities = capabilities,
--- 	on_attach = on_attach,
--- })
 vim.lsp.enable('html')
 
 -- javascript & typescript
--- require("lspconfig").ts_ls.setup({
--- 	capabilities = capabilities,
--- 	on_attach = on_attach,
--- })
 vim.lsp.enable('ts_ls')
 
--- require("lspconfig").jsonls.setup({
--- 	on_attach = on_attach,
--- 	capabilities = capabilities,
--- })
 vim.lsp.enable('jsonls')
 
 -- terraform
@@ -140,85 +124,77 @@ local go_on_attach = function(_client, bufnr)
 	vim.lsp.codelens.refresh()
 end
 
--- nvim_lsp.gopls.setup({
--- 	on_attach = go_on_attach,
--- 	capabilities = capabilities,
--- 	cmd = { "gopls", "serve" },
--- 	-- cmd = { "gopls", "-vv", "-logfile=/tmp/gopls.log" },
--- 	-- cmd = { "gopls", "-logfile=/tmp/gopls.log", "-vv", "-rpc.trace", "--debug=localhost:6060" },
--- 	root_dir = function(fname)
--- 		local has_lsp, lspconfig = pcall(require, "lspconfig")
--- 		if has_lsp then
--- 			local util = lspconfig.util
--- 			return util.root_pattern("go.work", "go.mod", ".git")(fname) or util.path.dirname(fname)
--- 		end
--- 	end,
--- 	filetypes = { "go", "gomod", "gosum", "gotmpl", "gohtmltmpl", "gotexttmpl" },
--- 	init_options = {
--- 		codelenses = {
--- 			test = true,
--- 		},
--- 		buildFlags = { "-tags=systemtest,integrationtest" },
--- 	},
--- 	settings = {
--- 		gopls = {
--- 			buildFlags = {
--- 				"-tags=systemtest,integrationtest",
--- 			},
--- 			-- templateExtensions = { "gotmpl" },
--- 			usePlaceholders = true,
--- 			analyses = {
--- 				unreachable = true,
---                 composites = true,
--- 				unusedparams = true,
--- 				useany = true,
--- 				unusedwrite = true,
--- 				ST1003 = true,
--- 				ST1016 = true,
--- 				ST1020 = true,
--- 				ST1021 = true,
--- 				undeclaredname = true,
--- 				fillreturns = true,
--- 				nonewvars = true,
--- 				fieldalignment = false,
--- 				shadow = true,
--- 			},
--- 			staticcheck = true,
--- 			codelenses = {
--- 				tidy = true,
--- 				upgrade_dependency = true,
--- 				vendor = true,
--- 				generate = true,
--- 				test = true,
--- 			},
--- 			-- inlay hints are now supported by gopls, but we would need to write some infrastructure code to issue the correct
--- 			-- requests. Sample could be seen in rust-tools.nvim
--- 			-- Either wait for nvim go plugins to do this and try them, or write it myself...
--- 			hints = {
--- 			-- 	assignVariableTypes = true,
--- 				compositeLiteralFields = true,
--- 			-- 	compositeLiteralTypes = true,
--- 			-- 	constantValues = true,
--- 			-- 	functionTypeParameters = true,
--- 			-- 	parameterNames = true,
--- 			-- 	rangeVariableTypes = true,
--- 			},
--- 		},
--- 	},
--- })
+vim.lsp.config('gopls', {
+	-- on_attach = go_on_attach,
+	-- capabilities = capabilities,
+	-- cmd = { "gopls", "serve" },
+	-- -- cmd = { "gopls", "-vv", "-logfile=/tmp/gopls.log" },
+	-- -- cmd = { "gopls", "-logfile=/tmp/gopls.log", "-vv", "-rpc.trace", "--debug=localhost:6060" },
+	-- root_dir = function(fname)
+	-- 	local has_lsp, lspconfig = pcall(require, "lspconfig")
+	-- 	if has_lsp then
+	-- 		local util = lspconfig.util
+	-- 		return util.root_pattern("go.work", "go.mod", ".git")(fname) or util.path.dirname(fname)
+	-- 	end
+	-- end,
+	filetypes = { "go", "gomod", "gosum", "gotmpl", "gohtmltmpl", "gotexttmpl" },
+	init_options = {
+		codelenses = {
+			test = true,
+		},
+		buildFlags = { "-tags=systemtest,integrationtest" },
+	},
+	settings = {
+		gopls = {
+			buildFlags = {
+				"-tags=systemtest,integrationtest",
+			},
+			-- templateExtensions = { "gotmpl" },
+			usePlaceholders = true,
+			analyses = {
+				unreachable = true,
+                composites = true,
+				unusedparams = true,
+				useany = true,
+				unusedwrite = true,
+				ST1003 = true,
+				ST1016 = true,
+				ST1020 = true,
+				ST1021 = true,
+				undeclaredname = true,
+				fillreturns = true,
+				nonewvars = true,
+				fieldalignment = false,
+				shadow = true,
+			},
+			staticcheck = true,
+			codelenses = {
+				tidy = true,
+				upgrade_dependency = true,
+				vendor = true,
+				generate = true,
+				test = true,
+			},
+			-- inlay hints are now supported by gopls, but we would need to write some infrastructure code to issue the correct
+			-- requests. Sample could be seen in rust-tools.nvim
+			-- Either wait for nvim go plugins to do this and try them, or write it myself...
+			hints = {
+			-- 	assignVariableTypes = true,
+				compositeLiteralFields = true,
+			-- 	compositeLiteralTypes = true,
+			-- 	constantValues = true,
+			-- 	functionTypeParameters = true,
+			-- 	parameterNames = true,
+			-- 	rangeVariableTypes = true,
+			},
+		},
+	},
+})
 vim.lsp.enable('gopls')
 
 -- gopls end
 --
 
--- https://github.com/someone-stole-my-name/yaml-companion.nvim
--- yaml companion, using the yaml-language-server and has autodetection for kubernetes yaml files
-vim.lsp.config.yamlls = require("yaml-companion").setup({
-	-- Add any options here, or leave empty to use the default settings
-	-- lspconfig = {
-	--   cmd = {"yaml-language-server"}
-	-- },
-})
 -- nvim_lsp.yamlls.setup(cfg)
 vim.lsp.enable('yamlls')
 
@@ -270,6 +246,10 @@ vim.lsp.enable('golangci_lint_ls')
 -- 	},
 -- })
 vim.lsp.enable('lua_ls')
+
+
+-- java
+-- vim.lsp.enable('jdtls')
 
 -- Map :Format to vim.lsp.buf.formatting()
 vim.cmd([[ command! Format execute 'lua vim.lsp.buf.format()' ]])
