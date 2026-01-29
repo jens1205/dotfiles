@@ -20,113 +20,8 @@ function mappings.toggleQuickfix()
 	vim.cmd("copen")
 end
 
-mappings.keycount = {
-	keys = {
-		k = {
-			count = 0,
-		},
-		j = {
-			count = 0,
-		},
-	},
-	last_pos = nil,
-	last_time = nil,
-}
-
-local function clear_keycounts()
-	for key, _ in pairs(mappings.keycount.keys) do
-		mappings.keycount.keys[key] = {
-			count = 0,
-			origin_line = nil,
-			origin_col = nil,
-		}
-	end
-end
-
-function mappings.limitKeystroke(keypressed)
-	local allowtime = 1.0
-	local allowrepeats = 10
-
-	local count = vim.v.count
-	local time = tonumber(vim.fn.reltimestr(vim.fn.reltime()))
-	local buftype = vim.api.nvim_buf_get_option(0, "buftype")
-	local pos = vim.fn.getcurpos()
-	local line = pos[2]
-	local col = pos[3]
-	local first_line = vim.fn.line("w0")
-	local last_line = vim.fn.line("w$")
-
-	local cursor_moved = mappings.keycount.last_pos
-		and (mappings.keycount.last_pos.line ~= line or mappings.keycount.last_pos.col ~= col)
-	local time_passed = mappings.keycount.last_time and time > mappings.keycount.last_time + allowtime
-	local first_line_up = line == first_line and keypressed == "k"
-	local last_line_down = line == last_line and keypressed == "j"
-
-	if cursor_moved or time_passed or first_line_up or last_line_down then
-		clear_keycounts()
-	end
-
-	if count == 0 and buftype ~= "nofile" then
-		if mappings.keycount.keys[keypressed].count > allowrepeats then
-			vim.api.nvim_err_writeln("too many keystrokes for " .. keypressed .. ". Use Lightspeed!")
-			return
-		end
-
-		for key, value in pairs(mappings.keycount.keys) do
-			if key == keypressed then
-				mappings.keycount.keys[key].count = value.count + 1
-			else
-				mappings.keycount.keys[key].count = 0
-			end
-		end
-		count = 1
-	end
-	count = (count < 1) and 1 or count
-
-	if keypressed == "k" then
-		line = line - count
-		line = line >= 1 and line or 1
-	elseif keypressed == "j" then
-		line = line + count
-	end
-
-	mappings.keycount.last_pos = {
-		line = line,
-		col = col,
-	}
-	mappings.keycount.last_time = time
-	vim.api.nvim_echo({}, false, {})
-	vim.fn.cursor(line, col)
-end
 
 function mappings.general()
-	-- Remap k and j to deal with wraps and with large jumps (which mutate the jumplist)
-	-- vim.api.nvim_set_keymap(
-	-- 	"n",
-	-- 	"k",
-	-- 	'v:count == 0 ? "gk" : (v:count > 5 ? "m\'" . v:count : "") . \'k\'',
-	-- 	{ noremap = true, expr = true, silent = true }
-	-- )
-	-- vim.api.nvim_set_keymap(
-	-- 	"n",
-	-- 	"j",
-	-- 	'v:count == 0 ? "gj" : (v:count > 5 ? "m\'" . v:count : "") . \'j\'',
-	-- 	{ noremap = true, expr = true, silent = true }
-	-- )
-
-	-- limit usage of j and k
-	-- vim.api.nvim_set_keymap(
-	-- 	"n",
-	-- 	"k",
-	-- 	":lua require('mappings').limitKeystroke('k')<CR>",
-	-- 	{ noremap = true, silent = true }
-	-- )
-	-- vim.api.nvim_set_keymap(
-	-- 	"n",
-	-- 	"j",
-	-- 	":lua require('mappings').limitKeystroke('j')<CR>",
-	-- 	{ noremap = true, silent = true }
-	-- )
 
 	-- Y yank until the end of line
 	vim.api.nvim_set_keymap("n", "Y", "y$", { noremap = true })
@@ -207,6 +102,35 @@ function mappings.general()
 		":exe ':silent !open -a /Applications/Safari.app %'<CR>",
 		{ noremap = true, silent = true }
 	)
+
+    -- lsp stuff
+	local opts = { noremap = true, silent = true }
+    vim.api.nvim_set_keymap("n", "gD", "<Cmd>lua vim.lsp.buf.declaration()<CR>", opts)
+	-- vim.api.nvim_set_keymap('n', 'gd', '<Cmd>lua vim.lsp.buf.definition()<CR>', opts)
+	vim.api.nvim_set_keymap("n", "K", "<cmd>lua vim.lsp.buf.hover()<CR>", opts)
+	-- vim.api.nvim_set_keymap('n', 'gi', '<cmd>lua vim.lsp.buf.implementation()<CR>', opts)
+	-- vim.api.nvim_set_keymap("n", "<leader>s", "<cmd>lua vim.lsp.buf.signature_help()<CR>", opts)
+	vim.api.nvim_set_keymap("n", "<leader>wa", "<cmd>lua vim.lsp.buf.add_workspace_folder()<CR>", opts)
+	vim.api.nvim_set_keymap("n", "<leader>wr", "<cmd>lua vim.lsp.buf.remove_workspace_folder()<CR>", opts)
+	vim.api.nvim_set_keymap("n", "<leader>wl", "<cmd>lua vim.lsp.buf.list_workspace_folders()<CR>", opts)
+	vim.api.nvim_set_keymap("n", "<leader>D", "<cmd>lua vim.lsp.buf.type_definition()<CR>", opts)
+	vim.api.nvim_set_keymap("n", "<leader>rn", "<cmd>lua vim.lsp.buf.rename()<CR>", opts)
+	-- vim.api.nvim_buf_set_keymap('n', 'gr', '<cmd>lua vim.lsp.buf.references()<CR>', opts)
+	vim.api.nvim_set_keymap("n", "<leader>ca", "<cmd>lua vim.lsp.buf.code_action()<CR>", opts)
+	vim.api.nvim_set_keymap("n", "<leader>cl", "<cmd>lua vim.lsp.codelens.run()<CR>", opts)
+	vim.api.nvim_set_keymap("n", "<leader>d", "<cmd>lua vim.diagnostic.open_float()<CR>", opts)
+	vim.api.nvim_set_keymap("n", "ß", "<cmd>lua vim.diagnostic.goto_prev()<CR>", opts)
+	vim.api.nvim_set_keymap("n", "´", "<cmd>lua vim.diagnostic.goto_next()<CR>", opts)
+	vim.api.nvim_set_keymap("n", "-", "<cmd>lua vim.diagnostic.goto_prev()<CR>", opts)
+	vim.api.nvim_set_keymap("n", "=", "<cmd>lua vim.diagnostic.goto_next()<CR>", opts)
+	-- vim.api.nvim_set_keymap('n', '[d', '<cmd>lua vim.lsp.diagnostic.goto_prev()<CR>', opts)
+	-- vim.api.nvim_set_keymap('n', ']d', '<cmd>lua vim.lsp.diagnostic.goto_next()<CR>', opts)
+	vim.api.nvim_set_keymap(
+		"n",
+		"<leader>q",
+		"<cmd>lua vim.lsp.diagnostic.set_loclist({open_loclist = false})<CR>",
+		opts
+	)
 end
 
 --------------------------
@@ -218,106 +142,6 @@ function mappings.nvimtree()
 	vim.api.nvim_set_keymap("n", "<leader>nj", ":NvimTreeFindFile<CR>", { noremap = true, silent = true })
 end
 
-function mappings.telescope()
-	vim.api.nvim_set_keymap(
-		"n",
-		"<leader>fb",
-		[[<cmd>lua require('telescope.builtin').file_browser()<cr>]],
-		{ noremap = true, silent = true }
-	)
-	vim.api.nvim_set_keymap("n", "<Leader>,", ":Telescope buffers<CR>", { noremap = true, silent = true })
-	vim.api.nvim_set_keymap(
-		"n",
-		"<Leader>faf",
-		[[<cmd>lua require('telescope.builtin').find_files({hidden=true, no_ignore=true})<cr>]],
-		{ noremap = true, silent = true }
-	)
-	vim.api.nvim_set_keymap("n", "<Leader>ff", ":Telescope find_files<CR>", { noremap = true, silent = true })
-	vim.api.nvim_set_keymap(
-		"n",
-		"<Leader>fgf",
-		[[<Cmd>lua require('telescope.builtin').git_files()<CR>]],
-		{ noremap = true, silent = true }
-	)
-	vim.api.nvim_set_keymap("n", "<Leader>fof", ":Telescope oldfiles<CR>", { noremap = true, silent = true })
-	vim.api.nvim_set_keymap("n", "<Leader>fgs", ":Telescope git_status<CR>", { noremap = true, silent = true })
-	vim.api.nvim_set_keymap("n", "<Leader>fgb", ":Telescope git_branches<CR>", { noremap = true, silent = true })
-	vim.api.nvim_set_keymap("n", "<Leader>fgc", ":Telescope git_commits<CR>", { noremap = true, silent = true })
-	vim.api.nvim_set_keymap("n", "<Leader>fgC", ":Telescope git_bcommits<CR>", { noremap = true, silent = true }) -- current file
-	vim.api.nvim_set_keymap(
-		"n",
-		"<Leader>fld",
-		":Telescope lsp_workspace_diagnostics<cr>",
-		{ noremap = true, silent = true }
-	)
-	vim.api.nvim_set_keymap(
-		"n",
-		"<Leader>flD",
-		":Telescope lsp_document_diagnostics<cr>",
-		{ noremap = true, silent = true }
-	)
-	vim.api.nvim_set_keymap(
-		"n",
-		"<leader>ft",
-		[[<cmd>lua require('telescope.builtin').live_grep()<cr>]],
-		{ noremap = true, silent = true }
-	)
-	vim.api.nvim_set_keymap(
-		"n",
-		"<leader>fat",
-		[[<cmd>lua require('telescope.builtin').live_grep({vimgrep_arguments = { "rg", "--color=never", "--no-heading", "--with-filename", "--line-number", "--column", "--smart-case", "-uu"}})<cr>]],
-		{ noremap = true, silent = true }
-	)
-	vim.api.nvim_set_keymap(
-		"n",
-		"<leader>fr",
-		[[<cmd>lua require('telescope.builtin').resume()<cr>]],
-		{ noremap = true, silent = true }
-	)
-	vim.api.nvim_set_keymap(
-		"n",
-		"<leader>fT",
-		[[<cmd>lua require('telescope.builtin').search_history()<cr>]],
-		{ noremap = true, silent = true }
-	)
-	vim.api.nvim_set_keymap(
-		"n",
-		"<leader>fz",
-		[[<cmd>lua require('telescope.builtin').current_buffer_fuzzy_find()<cr>]],
-		{ noremap = true, silent = true }
-	)
-	vim.api.nvim_set_keymap(
-		"n",
-		"<leader>f*",
-		[[<cmd>lua require('telescope.builtin').grep_string()<cr>]],
-		{ noremap = true, silent = true }
-	)
-	vim.api.nvim_set_keymap(
-		"n",
-		"<leader>fk",
-		[[<cmd>lua require('telescope.builtin').keymaps()<cr>]],
-		{ noremap = true, silent = true }
-	)
-
-	vim.api.nvim_set_keymap(
-		"n",
-		"gr",
-		[[<cmd>lua require('telescope.builtin').lsp_references()<cr>]],
-		{ noremap = true, silent = true }
-	)
-	vim.api.nvim_set_keymap(
-		"n",
-		"gi",
-		[[<cmd>lua require('telescope.builtin').lsp_implementations()<cr>]],
-		{ noremap = true, silent = true }
-	)
-	vim.api.nvim_set_keymap(
-		"n",
-		"gd",
-		[[<cmd>lua require('telescope.builtin').lsp_definitions()<cr>]],
-		{ noremap = true, silent = true }
-	)
-end
 
 function mappings.trouble()
 	vim.api.nvim_set_keymap("n", "<leader>ld", ":TroubleToggle<CR>", { noremap = true, silent = true })
@@ -433,37 +257,6 @@ end
 -- 	)
 -- end
 
-function mappings.lsp(bufnr)
-	local opts = { noremap = true, silent = true }
-	vim.api.nvim_buf_set_keymap(bufnr, "n", "gD", "<Cmd>lua vim.lsp.buf.declaration()<CR>", opts)
-	-- vim.api.nvim_buf_set_keymap(bufnr, 'n', 'gd', '<Cmd>lua vim.lsp.buf.definition()<CR>', opts)
-	vim.api.nvim_buf_set_keymap(bufnr, "n", "K", "<cmd>lua vim.lsp.buf.hover()<CR>", opts)
-	-- vim.api.nvim_buf_set_keymap(bufnr, 'n', 'gi', '<cmd>lua vim.lsp.buf.implementation()<CR>', opts)
-	-- vim.api.nvim_buf_set_keymap(bufnr, "n", "<leader>s", "<cmd>lua vim.lsp.buf.signature_help()<CR>", opts)
-	vim.api.nvim_buf_set_keymap(bufnr, "n", "<leader>wa", "<cmd>lua vim.lsp.buf.add_workspace_folder()<CR>", opts)
-	vim.api.nvim_buf_set_keymap(bufnr, "n", "<leader>wr", "<cmd>lua vim.lsp.buf.remove_workspace_folder()<CR>", opts)
-	vim.api.nvim_buf_set_keymap(bufnr, "n", "<leader>wl", "<cmd>lua vim.lsp.buf.list_workspace_folders()<CR>", opts)
-	vim.api.nvim_buf_set_keymap(bufnr, "n", "<leader>D", "<cmd>lua vim.lsp.buf.type_definition()<CR>", opts)
-	vim.api.nvim_buf_set_keymap(bufnr, "n", "<leader>rn", "<cmd>lua vim.lsp.buf.rename()<CR>", opts)
-	-- vim.api.nvim_buf_set_keymap(bufnr, 'n', 'gr', '<cmd>lua vim.lsp.buf.references()<CR>', opts)
-	vim.api.nvim_buf_set_keymap(bufnr, "n", "<leader>ca", "<cmd>lua vim.lsp.buf.code_action()<CR>", opts)
-	vim.api.nvim_buf_set_keymap(bufnr, "n", "<leader>cl", "<cmd>lua vim.lsp.codelens.run()<CR>", opts)
-	vim.api.nvim_buf_set_keymap(bufnr, "n", "<leader>d", "<cmd>lua vim.diagnostic.open_float()<CR>", opts)
-	vim.api.nvim_buf_set_keymap(bufnr, "n", "ß", "<cmd>lua vim.diagnostic.goto_prev()<CR>", opts)
-	vim.api.nvim_buf_set_keymap(bufnr, "n", "´", "<cmd>lua vim.diagnostic.goto_next()<CR>", opts)
-	vim.api.nvim_buf_set_keymap(bufnr, "n", "-", "<cmd>lua vim.diagnostic.goto_prev()<CR>", opts)
-	vim.api.nvim_buf_set_keymap(bufnr, "n", "=", "<cmd>lua vim.diagnostic.goto_next()<CR>", opts)
-	-- vim.api.nvim_buf_set_keymap(bufnr, 'n', '[d', '<cmd>lua vim.lsp.diagnostic.goto_prev()<CR>', opts)
-	-- vim.api.nvim_buf_set_keymap(bufnr, 'n', ']d', '<cmd>lua vim.lsp.diagnostic.goto_next()<CR>', opts)
-	vim.api.nvim_buf_set_keymap(
-		bufnr,
-		"n",
-		"<leader>q",
-		"<cmd>lua vim.lsp.diagnostic.set_loclist({open_loclist = false})<CR>",
-		opts
-	)
-end
-
 function mappings.fugitive()
 	map("n", "<leader>gs", ":Git<CR>") -- like git status
 	map("n", "<leader>gdd", ":Gvdiffsplit<CR>") -- git diff current file
@@ -492,7 +285,7 @@ function mappings.gitsigns(bufnr)
 	map_buffer("n", "]c", "&diff ? ']c' : '<cmd>Gitsigns next_hunk<CR>'", { expr = true })
 	map_buffer("n", "[c", "&diff ? '[c' : '<cmd>Gitsigns prev_hunk<CR>'", { expr = true })
 
-	map_buffer("n", "<leader>gb", '<cmd>lua require"gitsigns".blame_line()<CR>')
+	-- map_buffer("n", "<leader>gb", '<cmd>lua require"gitsigns".blame_line()<CR>')
 
 	-- Text object
 	map_buffer("o", "ih", ":<C-U>Gitsigns select_hunk<CR>")
