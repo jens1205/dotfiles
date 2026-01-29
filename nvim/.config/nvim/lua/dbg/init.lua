@@ -1,5 +1,4 @@
 -- telescope-dap
-require("telescope").load_extension("dap")
 
 -- nvim-dap-virtual-text. Show virtual text for current frame
 require("nvim-dap-virtual-text").setup()
