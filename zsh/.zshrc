@@ -13,6 +13,7 @@ export ZSH="$HOME/.oh-my-zsh"
 export GIT_PAGER=delta
 export GIT_EDITOR=nvim
 export EDITOR=nvim
+export SSH_AUTH_SOCK=/Users/A1167272/.bitwarden-ssh-agent.sock
 
 # use nvim to open man pages
 export MANPAGER='nvim +Man!'
@@ -266,10 +267,63 @@ export PATH="/usr/local/opt/go@1.22/bin:$PATH"
 # https://mdx.pages.devops.telekom.de/docs/tools/ai/claude-code/
 export CLAUDE_CODE_USE_BEDROCK=1
 export AWS_REGION='eu-central-1'
-export ANTHROPIC_MODEL='eu.anthropic.claude-sonnet-4-5-20250929-v1:0'
 
 export GITLAB_HOST=gitlab.devops.telekom.de
+
+# for gitlab.nvim
+export GITLAB_URL="https://gitlab.devops.telekom.de"
+
+# has been added via security add-generic-password -a "$USER" -s "glab-api-token" -w "YOUR_TOKEN"
+# is only used bye gitlab.nvim (https://github.com/harrisoncramer/gitlab.nvim), glab-cli itself is using ~/.config/glab-cli/config.yml
+export GITLAB_TOKEN="$(security find-generic-password -a "$USER" -s glab-api-token -w 2>/dev/null)"
 
 # has been added via security add-generic-password -a "$USER" -s "jfrog-api-token" -w "YOUR_TOKEN"
 export JFROG_API_TOKEN="$(security find-generic-password -a "$USER" -s jfrog-api-token -w 2>/dev/null)"
 
+# has been added via security add-generic-password -a "$USER" -s "jira-api-token" -w "YOUR_TOKEN"
+export JIRA_API_TOKEN="$(security find-generic-password -a "$USER" -s jira-api-token -w 2>/dev/null)"
+
+_jira_with_branch_ref() {
+  # Prüfen, ob es ein "jira issue"-Befehl ist
+  if [[ "$1" != "issue" ]]; then
+    command jira "$@"
+    return
+  fi
+
+  # Standard: Jira-Key leer
+  local jira_key=""
+
+  # Prüfen, ob wir in einem Git-Repo sind
+  if git rev-parse --is-inside-work-tree &>/dev/null; then
+    # Letzten Commit auslesen und nach Jira-Ref suchen
+    local branch_name="$(git branch --show-current | tr -d '\n')"
+    jira_key="$(git config --get "branch.${branch_name}.description" | git interpret-trailers --parse | grep Jira-Ref: | cut -d " " -f 2)"
+  fi
+
+  # Jira-Key anhängen, falls vorhanden
+  if [[ -n "$jira_key" ]]; then
+    command jira "$@" "$jira_key"
+  else
+    command jira "$@"
+  fi
+}
+
+# Alias setzen, damit 'jira' auf unsere Funktion zeigt
+alias jira='_jira_with_branch_ref'
+
+
+# Cloud Shepherd Authentication
+export CS_USER="jens.gersdorf@telekom.de"
+# has been added via security add-generic-password -a "$USER" -s "cs-password" -w "YOUR_TOKEN"
+export CS_PW="$(security find-generic-password -a "$USER" -s cs-password -w 2>/dev/null)"
+
+# Cloud Shepherd Role Configuration
+export CS_ACCOUNT_ID="110869144691"
+export CS_ROLE_NAME="CS_DTIT_Bedrock_User"
+export CS_ROLE_GROUP_ID="7886"
+
+# alias claude='cs-credentials > /dev/null && claude'
+
+
+# Created by `pipx` on 2026-02-23 08:49:37
+export PATH="$PATH:/Users/A1167272/.local/bin"

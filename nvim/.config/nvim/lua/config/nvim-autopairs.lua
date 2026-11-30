@@ -4,7 +4,7 @@ require("nvim-autopairs").setup({
 	--}
 })
 
-require("nvim-treesitter.configs").setup({
+require("nvim-treesitter.config").setup({
 	autopairs = { enable = true },
 })
 

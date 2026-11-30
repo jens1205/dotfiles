@@ -20,5 +20,5 @@ vim.cmd([[
 --Set colorscheme (order is important here)
 vim.o.termguicolors = true
 -- vim.cmd[[colorscheme onedark]]
-vim.g.tokyonight_style = "night"
-vim.cmd([[colorscheme tokyonight]])
+-- vim.g.tokyonight_style = "night"
+-- vim.cmd([[colorscheme tokyonight]])

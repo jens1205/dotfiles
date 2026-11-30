@@ -113,7 +113,6 @@ vim.api.nvim_create_autocmd("BufWritePre", {
 	end,
 	group = format_sync_grp,
 })
-vim.api.nvim_command("autocmd BufWritePost *.go lua vim.lsp.codelens.refresh()")
 
 -- go_on_attach is different from on attach, as it is not doing the code formating. See above for the code-formatting
 -- autocmd for all go files.
@@ -207,11 +206,11 @@ local golangci_lint_command = {
 	"run",
 	"--output.json.path=stdout",
     "--show-stats=false",
-	"--config",
-	"/Users/a1167272/go/golangci.yml",
+	-- "--config",
+	-- ".golangci.yml",
 }
 
--- local golangci_lint_config = vim.fn.getcwd() .. "/cicd-scripts/.golangci.yml"
+-- local golangci_lint_config = vim.fn.getcwd() .. "/.golangci.yml"
 -- if vim.fn.filereadable(golangci_lint_config) == 1 then
 -- 	table.insert(golangci_lint_command, "--config")
 -- 	table.insert(golangci_lint_command, golangci_lint_config)

@@ -11,16 +11,24 @@ return {
             { "<leader>g;",  ":diffget //3<CR>" },
             { "<leader>gc",  ":0Gclog<CR>" }, -- commit history of current file into quickfix list
         },
-        config = function()
-            vim.api.nvim_create_user_command("Review", ":lua require('mappings').git_review(<q-args>)", { nargs = "?" })
-        end,
+        -- config = function()
+        -- vim.api.nvim_create_user_command("Review", ":lua require('mappings').git_review(<q-args>)", { nargs = "?" })
+        -- end,
     },
-
     {
-        "shumphrey/fugitive-gitlab.vim",
-        lazy = false,
+        "harrisoncramer/gitlab.nvim",
+        dependencies = {
+            "MunifTanjim/nui.nvim",
+            "nvim-lua/plenary.nvim",
+            "sindrets/diffview.nvim",
+            "stevearc/dressing.nvim",                                -- Recommended but not required. Better UI for pickers.
+            "nvim-tree/nvim-web-devicons",                           -- Recommended but not required. Icons in discussion tree.
+        },
+        build = function() require("gitlab.server").build(true) end, -- Builds the Go binary
         config = function()
-            vim.g.fugitive_gitlab_domains = { "https://gitlab.devops.telekom.de/" }
+            require("gitlab").setup()
+            vim.api.nvim_create_user_command("Review", ":lua require(\"gitlab\").review()", {})
+            vim.api.nvim_create_user_command("ChooseMR", ":lua require(\"gitlab\").choose_merge_request()", {})
         end,
     },
 
@@ -75,12 +83,15 @@ return {
                 enabled = true,
                 timeout = 3000,
             },
-            picker = { 
+            picker = {
                 enabled = true,
                 sources = {
                     explorer = {
                         hidden = true,
-                    }
+                    },
+                    grep = {
+                        args = { "--hidden", "--glob", "!**/.git/*" }, -- .git meistens ausschließen
+                    },
                 }
             },
             quickfile = { enabled = true },
@@ -225,7 +236,7 @@ return {
                         { off = 0, on = vim.o.conceallevel > 0 and vim.o.conceallevel or 2 }):map("<leader>uc")
                     Snacks.toggle.treesitter():map("<leader>uT")
                     Snacks.toggle.option("background", { off = "light", on = "dark", name = "Dark Background" }):map(
-                    "<leader>ub")
+                        "<leader>ub")
                     Snacks.toggle.inlay_hints():map("<leader>uh")
                     Snacks.toggle.indent():map("<leader>ug")
                     Snacks.toggle.dim():map("<leader>uD")
@@ -266,115 +277,33 @@ return {
     },
     {
         "nvim-treesitter/nvim-treesitter",
+        branch = "main",
         dependencies = {
             "windwp/nvim-ts-autotag",
         },
         build = ":TSUpdate",
         config = function()
-            require("nvim-treesitter.configs").setup({
-                ensure_installed = {
-                    "bash",
-                    "css",
-                    "go",
-                    "html",
-                    "http",
-                    "java",
-                    "javascript",
-                    "json",
-                    "lua",
-                    "markdown",
-                    "python",
-                    "rust",
-                    "toml",
-                    "typescript",
-                    "yaml",
-                },
-                modules = {},
-                ignore_install = {},
-                sync_install = false,
-                auto_install = false,
-                indent = { enable = true },
-                highlight = { enable = true },
-                autotag = {
-                    enable = true,
-                },
-                textobjects = {
-                    -- syntax-aware textobjects
-                    enable = true,
-                    lsp_interop = {
-                        enable = true,
-                        peek_definition_code = {
-                            ["<leader>Df"] = "@function.outer",
-                            ["<leader>Dc"] = "@class.outer",
-                        },
-                    },
-                    keymaps = {
-                        ["af"] = "@function.outer",
-                        ["if"] = "@function.inner",
-                        ["aC"] = "@class.outer",
-                        ["iC"] = "@class.inner",
-                        ["ac"] = "@conditional.outer",
-                        ["ic"] = "@conditional.inner",
-                        ["ae"] = "@block.outer",
-                        ["ie"] = "@block.inner",
-                        ["al"] = "@loop.outer",
-                        ["il"] = "@loop.inner",
-                        ["is"] = "@statement.inner",
-                        ["as"] = "@statement.outer",
-                        ["ad"] = "@comment.outer",
-                        ["am"] = "@call.outer",
-                        ["im"] = "@call.inner",
-                    },
-                    move = {
-                        enable = true,
-                        set_jumps = true, -- whether to set jumps in the jumplist
-                        goto_next_start = {
-                            ["]m"] = "@function.outer",
-                            ["]]"] = "@class.outer",
-                        },
-                        goto_next_end = {
-                            ["]M"] = "@function.outer",
-                            ["]["] = "@class.outer",
-                        },
-                        goto_previous_start = {
-                            ["[m"] = "@function.outer",
-                            ["[["] = "@class.outer",
-                        },
-                        goto_previous_end = {
-                            ["[M"] = "@function.outer",
-                            ["[]"] = "@class.outer",
-                        },
-                    },
-                    select = {
-                        enable = true,
-                        -- Automatically jump forward to textobj, similar to targets.vim
-                        lookahead = true,
-                        keymaps = {
-                            ["af"] = "@function.outer",
-                            ["if"] = "@function.inner",
-                            ["ac"] = "@class.outer",
-                            ["ic"] = "@class.inner",
-                        },
-                    },
-                    swap = {
-                        enable = true,
-                        swap_next = {
-                            ["<leader>a"] = "@parameter.inner",
-                        },
-                        swap_previous = {
-                            ["<leader>A"] = "@parameter.inner",
-                        },
-                    },
-                },
-            })
             require("mappings").treesitter()
         end,
     },
     { "nvim-treesitter/nvim-treesitter-context", lazy = false },
     {
         "nvim-treesitter/nvim-treesitter-textobjects",
-        lazy = false,
-        dependencies = { "nvim-treesitter/nvim-treesitter" },
+        branch = "main",
+        init = function()
+            -- Disable entire built-in ftplugin mappings to avoid conflicts.
+            -- See https://github.com/neovim/neovim/tree/master/runtime/ftplugin for built-in ftplugins.
+            vim.g.no_plugin_maps = true
+
+            -- Or, disable per filetype (add as you like)
+            -- vim.g.no_python_maps = true
+            -- vim.g.no_ruby_maps = true
+            -- vim.g.no_rust_maps = true
+            -- vim.g.no_go_maps = true
+        end,
+        config = function()
+            -- put your config here
+        end,
     },
     -- {
     --     "kyazdani42/nvim-tree.lua",
@@ -494,34 +423,61 @@ return {
             require("mappings").copilot()
         end,
     },
+    -- {
+    --     "CopilotC-Nvim/CopilotChat.nvim",
+    --     dependencies = {
+    --         { "github/copilot.vim" },                       -- or zbirenbaum/copilot.lua
+    --         { "nvim-lua/plenary.nvim", branch = "master" }, -- for curl, log and async functions
+    --     },
+    --     build = "make tiktoken",                            -- Only on MacOS or Linux
+    --     opts = {
+    --         -- See Configuration section for options
+    --     },
+    --     keys = {
+    --         { "<leader>av", "<cmd>CopilotChatToggle<cr>",  desc = "CopilotChat - Toggle" },
+    --         { "<leader>ae", "<cmd>CopilotChatExplain<cr>", desc = "CopilotChat - Explain code" },
+    --         { "<leader>ae", "<cmd>CopilotChatExplain<cr>", mode = "x",                                          desc = "CopilotChat - Explain code" },
+    --         { "<leader>at", "<cmd>CopilotChatTests<cr>",   desc = "CopilotChat - Generate tests" },
+    --         { "<leader>ar", "<cmd>CopilotChatReview<cr>",  desc = "CopilotChat - Review code" },
+    --         { "<leader>ar", "<cmd>CopilotChatReview<cr>",  mode = "x",                                          desc = "CopilotChat - Review code" },
+    --         { "<leader>al", "<cmd>CopilotChatReset<cr>",   desc = "CopilotChat - Clear buffer and chat history" },
+    --         -- { "<leader>aR", "<cmd>CopilotChatRefactor<cr>",      desc = "CopilotChat - Refactor code" },
+    --         -- { "<leader>an", "<cmd>CopilotChatBetterNamings<cr>", desc = "CopilotChat - Better Naming" },
+    --     }
+    --     -- See Commands section for default commands if you want to lazy load on them
+    -- },
+    -- {
+    --     "olimorris/codecompanion.nvim",
+    --     opts = {},
+    --     dependencies = {
+    --         "nvim-lua/plenary.nvim",
+    --     },
+    -- },
     {
-        "CopilotC-Nvim/CopilotChat.nvim",
-        dependencies = {
-            { "github/copilot.vim" },                       -- or zbirenbaum/copilot.lua
-            { "nvim-lua/plenary.nvim", branch = "master" }, -- for curl, log and async functions
-        },
-        build = "make tiktoken",                            -- Only on MacOS or Linux
+        "coder/claudecode.nvim",
+        dependencies = { "folke/snacks.nvim" },
         opts = {
-            -- See Configuration section for options
+            terminal_cmd = "/Users/A1167272/.local/bin/claude",
         },
+        config = true,
         keys = {
-            { "<leader>av", "<cmd>CopilotChatToggle<cr>",  desc = "CopilotChat - Toggle" },
-            { "<leader>ae", "<cmd>CopilotChatExplain<cr>", desc = "CopilotChat - Explain code" },
-            { "<leader>ae", "<cmd>CopilotChatExplain<cr>", mode = "x", desc = "CopilotChat - Explain code" },
-            { "<leader>at", "<cmd>CopilotChatTests<cr>",   desc = "CopilotChat - Generate tests" },
-            { "<leader>ar", "<cmd>CopilotChatReview<cr>",  desc = "CopilotChat - Review code" },
-            { "<leader>ar", "<cmd>CopilotChatReview<cr>",  mode = "x", desc = "CopilotChat - Review code" },
-            { "<leader>al", "<cmd>CopilotChatReset<cr>",   desc = "CopilotChat - Clear buffer and chat history" },
-            -- { "<leader>aR", "<cmd>CopilotChatRefactor<cr>",      desc = "CopilotChat - Refactor code" },
-            -- { "<leader>an", "<cmd>CopilotChatBetterNamings<cr>", desc = "CopilotChat - Better Naming" },
-        }
-        -- See Commands section for default commands if you want to lazy load on them
-    },
-    {
-        "olimorris/codecompanion.nvim",
-        opts = {},
-        dependencies = {
-            "nvim-lua/plenary.nvim",
+            { "<leader>a",  nil,                              desc = "AI/Claude Code" },
+            { "<leader>ac", "<cmd>ClaudeCode<cr>",            desc = "Toggle Claude" },
+            { "<leader>af", "<cmd>ClaudeCodeFocus<cr>",       desc = "Focus Claude" },
+            { "<leader>ar", "<cmd>ClaudeCode --resume<cr>",   desc = "Resume Claude" },
+            { "<leader>aC", "<cmd>ClaudeCode --continue<cr>", desc = "Continue Claude" },
+            { "<leader>am", "<cmd>ClaudeCodeSelectModel<cr>", desc = "Select Claude model" },
+            { "<leader>ab", "<cmd>ClaudeCodeAdd %<cr>",       desc = "Add current buffer" },
+            { "<leader>as", "<cmd>ClaudeCodeSend<cr>",        mode = "v",                  desc = "Send to Claude" },
+            {
+                "<leader>as",
+                "<cmd>ClaudeCodeTreeAdd<cr>",
+                desc = "Add file",
+                ft = { "NvimTree", "neo-tree", "oil", "minifiles", "netrw" },
+            },
+            -- Diff management
+            { "<leader>aa", "<cmd>ClaudeCodeDiffAccept<cr>", desc = "Accept diff" },
+            { "<leader>ad", "<cmd>ClaudeCodeDiffDeny<cr>",   desc = "Deny diff" },
         },
     },
     { "hashivim/vim-terraform" },
@@ -562,7 +518,39 @@ return {
 
     -- Themes
     -- { "navarasu/onedark.nvim" },
-    { "folke/tokyonight.nvim" },
+    {
+        "folke/tokyonight.nvim",
+        config = function()
+            require("tokyonight").setup({
+                style = "moon",
+                on_highlights = function(hl, c)
+                    -- c ist die Farbpalette von Tokyonight
+                    -- hl sind die Highlight-Groups
+
+                    -- 1. Die gesamte geänderte Zeile (DiffChange) etwas sichtbarer machen
+                    hl.DiffChange = { bg = "#2d3f76" }
+
+                    -- 2. Der "Knaller" für Wort-Änderungen (DiffText)
+                    -- Wir nutzen hier das Tokyonight-Gelb (c.yellow) oder Orange (c.orange)
+                    -- mit schwarzem Text für maximalen Kontrast
+                    hl.DiffText   = {
+                        bg = c.yellow, -- Knalliges Gelb aus der Palette
+                        fg = c.bg,     -- Dunkler Hintergrund als Textfarbe für Kontrast
+                        bold = true    -- Fettgedruckt
+                    }
+
+                    -- 3. Optional: Add/Delete etwas deutlicher (falls gewünscht)
+                    hl.DiffAdd    = { bg = "#2e3c2f", fg = c.green }
+                    hl.DiffDelete = { bg = "#3f2d3d", fg = c.red }
+                end,
+            })
+
+            -- Wichtig: Das Theme muss NACH dem setup() geladen werden
+            vim.cmd [[colorscheme tokyonight-moon]]
+            vim.g.tokyonight_style = "night"
+            vim.cmd([[colorscheme tokyonight]])
+        end,
+    },
     {
         'MeanderingProgrammer/render-markdown.nvim',
         ft = { "markdown", "codecompanion" },
